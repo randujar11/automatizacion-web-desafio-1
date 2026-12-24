@@ -52,7 +52,3 @@ Las trazas de los casos fallidos contienen la contraseña usada. No publicar rep
 - **ISTQB Fundamentals no está en el catálogo.** El 24/12/2026 había 8 libros y ninguno coincide. Se usa como palabra inexistente; para la búsqueda positiva se usan libros reales.
 - **La búsqueda sin resultados no muestra mensaje.** Solo queda la tabla vacía y "Page 1 of 0", así que se valida eso.
 - **Hay varios botones con `id="submit"` en el perfil.** Se buscan por nombre.
-
-## Limitaciones
-
-DemoQA es público y compartido, por eso hay reintentos (1 en local, 2 en CI). Solo se prueba en Chromium, y las búsquedas suponen hasta 10 resultados, que es lo que cabe en una página.
