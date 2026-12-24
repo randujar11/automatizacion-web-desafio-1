@@ -1,0 +1,70 @@
+name: E2E
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: e2e-${{ github.ref }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npx playwright install --with-deps chromium
+      - id: tests
+        run: npm run test:ci
+
+      - name: Publicar Allure en GitHub Pages
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' && github.ref == 'refs/heads/main' }}
+        env:
+          REMOTE: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+          RUN: ${{ github.run_number }}
+        run: |
+          rama=$(git ls-remote --heads "$REMOTE" gh-pages)
+          if [ -n "$rama" ]; then
+            git clone --quiet --depth 1 --branch gh-pages "$REMOTE" site
+          else
+            mkdir site
+          fi
+          url="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}"
+
+          mkdir -p allure-history
+          if [ -f site/history.jsonl ]; then cp site/history.jsonl allure-history/; fi
+          export HISTORY_BASE_URL="$url/$RUN/"
+          node scripts/report.mjs "site/$RUN"
+          cp allure-history/history.jsonl site/
+          cp "site/$RUN/index.html" site/index.html
+          touch site/.nojekyll
+          ls site | grep -E '^[0-9]+$' | sort -n | head -n -20 | while read -r viejo; do rm -rf "site/$viejo"; done
+
+          rm -rf site/.git
+          cd site
+          git init --quiet -b gh-pages
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit --quiet -m "Reporte $RUN"
+          git push --quiet --force "$REMOTE" gh-pages
+          echo "[Ver reporte Allure]($url/)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Guardar reporte
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results-${{ github.run_number }}
+          path: allure-results/
+          retention-days: 30

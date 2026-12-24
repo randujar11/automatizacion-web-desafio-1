@@ -1,0 +1,35 @@
+{
+  "name": "automatizacion-web-desafio-1",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Automatizacion web - Desafio #1: pruebas BDD de la Book Store de DemoQA",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "bddgen": "bddgen",
+    "test": "node scripts/test.mjs",
+    "test:ci": "bddgen && playwright test",
+    "test:smoke": "node scripts/test.mjs --tags @smoke",
+    "test:login": "node scripts/test.mjs --tags @login",
+    "test:busqueda": "node scripts/test.mjs --tags @busqueda",
+    "test:headed": "node scripts/test.mjs --headed --workers=1",
+    "test:ui": "bddgen && playwright test --ui",
+    "report": "node scripts/report.mjs --open",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.20.8",
+    "allure": "^3.34.1",
+    "allure-js-commons": "^3.16.0",
+    "allure-playwright": "^3.16.0",
+    "dotenv": "^18.0.10",
+    "eslint": "^10.17.0",
+    "eslint-plugin-playwright": "^2.12.3",
+    "playwright-bdd": "^10.0.0",
+    "typescript": "~5.9",
+    "typescript-eslint": "^8.77.0"
+  }
+}

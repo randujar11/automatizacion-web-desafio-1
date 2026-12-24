@@ -1,0 +1,9 @@
+node_modules/
+.features-gen/
+allure-results/
+allure-report/
+allure-history/
+test-results/
+site/
+.env
+*.log
